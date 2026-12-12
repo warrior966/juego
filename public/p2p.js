@@ -52,9 +52,9 @@ export function createP2PSocket() {
     else fire("welcome", { id, room: roomCode });
     broadcast("state", state());
   }
-  function handleHostEvent(id, event, data) {
+  function handleHostEvent(id, event, data, conn = null) {
     const p = players.get(id);
-    if (event === "joinRoom") { addPlayer(id, data, connections.get(id) || null); return; }
+    if (event === "joinRoom") { addPlayer(id, data, conn); return; }
     if (event === "requestState") { const conn = connections.get(id); if (conn) send(conn, "state", state()); return; }
     if (!p?.active) return;
     if (event === "move" && data) {
@@ -90,7 +90,7 @@ export function createP2PSocket() {
     conn.__br3dAttached = true;
     conn.on("data", packet => {
       if (!packet || typeof packet.event !== "string") return;
-      handleHostEvent(conn.peer, packet.event, packet.data);
+      handleHostEvent(conn.peer, packet.event, packet.data, conn);
     });
     const removeGuest = () => {
       connections.delete(conn.peer);
