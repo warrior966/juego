@@ -2,9 +2,9 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101820"><title>Battle Royale 3D</title><link rel="stylesheet" href="./style.css"><script type="importmap">{"imports":{"three":"https://esm.sh/three@0.170.0","peerjs":"https://esm.sh/peerjs@1.5.5"}}</script></head>
 <body><div id="game"></div>
 <header><b>BR <i>3D</i></b><span id="mode">Modo: Solo</span><span id="count">Jugadores: 0</span><span id="hp">Vida 100</span><span id="shield">Escudo 0</span><span id="score">Puntos 0</span></header>
-<div id="hint">WASD para moverte · botón derecho + ratón para mirar · clic/espacio para pulso</div>
-<aside id="inventory"><span id="items">Botiquines 1 · Energía 5</span><button id="medkit">USAR BOTIQUÍN (Q)</button><button id="back">VOLVER AL MENÚ</button></aside>
+<div id="hint">WASD para moverte · botón derecho + ratón para mirar · 1/2/3 cambia equipo · E siguiente equipo · Q botiquín</div>
+<aside id="inventory"><span id="items">Botiquines 1 · Energía 5</span><span id="weaponName">Equipo: Rayo</span><button id="weapon">CAMBIAR EQUIPO (E)</button><button id="medkit">USAR BOTIQUÍN (Q)</button><button id="back">VOLVER AL MENÚ</button></aside>
 <aside id="ranking"><strong>CLASIFICACIÓN</strong><ol id="leaderboard"><li>Esperando partida…</li></ol><small id="roomName">Sala local</small></aside>
 <div id="menu"><section><h1>BATTLE ROYALE <i>3D</i></h1><p>Explora una isla 3D ampliada, salta desde el avión, aterriza con paracaídas y recoge suministros. Juega contra bots o en salas online.</p><label>Nombre<input id="name" maxlength="16" placeholder="Jugador"></label><label>Código de sala<input id="room" maxlength="8" value="ISLA" placeholder="ISLA"></label><button id="solo">JUGAR EN SOLITARIO</button><button id="online">MULTIJUGADOR ONLINE</button><small>Acción arcade ficticia con pulsos de energía. Compatible con PC y móvil.</small></section></div>
-<div id="mobile"><div id="stick"><div id="knob"></div></div><div class="mobileActions"><button id="pulse">PULSO</button></div></div>
+<div id="mobile"><div id="stick"><div id="knob"></div></div><div class="mobileActions"><button id="pulse">PULSO</button><button id="weapon">EQUIPO</button><button id="medkit">BOTIQUÍN</button></div></div>
 <script type="module" src="./game.js"></script></body></html>
