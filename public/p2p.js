@@ -77,7 +77,7 @@ export function createP2PSocket() {
       const stats={pulse:{damage:34,range:10,cooldown:650,cost:1},burst:{damage:16,range:14,cooldown:950,cost:2},wave:{damage:48,range:7,cooldown:1250,cost:2}};
       const weapon=stats[data?.weapon] ? data.weapon : "pulse", w=stats[weapon];
       if (!t?.active || t.id === id || p.energy < w.cost || now-prev < w.cooldown) return;
-      const dx=t.x-p.x, dz=t.z-p.z, dist=Math.hypot(dx,dz), dot=(dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw))/(dist||1);
+      const dx=t.x-p.x, dz=t.z-p.z, dist=Math.hypot(dx,dz), dot=(-dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw))/(dist||1);
       if (dist > w.range || dot < .55) return;
       lastPulse.set(id, now); p.energy-=w.cost;p.weapon=weapon;
       broadcast("pulseVisual", { id, x: p.x, z: p.z, yaw: p.yaw, weapon });
