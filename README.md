@@ -1,19 +1,29 @@
 # Battle Royale 3D — GitHub Pages + WebRTC
 
-Juego 3D de navegador para PC y móvil, construido con Three.js y WebRTC (PeerJS) para el modo multijugador P2P. Incluye modos individual y multijugador, con combate arcade ficticio mediante pulsos de energía.
+Juego 3D de navegador para PC y móvil, construido con Three.js y PeerJS/WebRTC. El modo online utiliza una arquitectura P2P: el primer dispositivo que crea una sala hace de anfitrión y los demás se conectan directamente a él.
 
-## Características implementadas
-- **Mapa ampliado:** isla procedural con terreno, vegetación, rocas y edificios.
-- **Salto inicial:** secuencia de entrada desde un avión y descenso con paracaídas.
-- **Personajes animados:** movimiento y animaciones sencillas generadas por código.
-- **Modo individual:** bots con seguimiento básico, puntos y condición de victoria.
-- **Modo online P2P:** el primer dispositivo que abre un código de sala actúa como anfitrión; los demás se conectan directamente mediante WebRTC. Hasta 12 jugadores por sala en el prototipo.
-- **Inventario:** botiquines, escudo y energía para pulsos.
-- **Suministros:** objetos coleccionables en el mapa.
-- **Zona segura:** área que se reduce durante la partida.
-- **Clasificación:** tabla de puntuación y detección básica del último jugador activo.
-- **Controles PC/móvil:** WASD, Shift, ratón, teclado y joystick táctil.
-- **Alojamiento estático:** preparado para publicarse en GitHub Pages; Three.js y PeerJS se cargan desde esm.sh.
+## Características
+- Isla 3D procedural, edificios, vegetación, rocas y suministros.
+- Entrada desde un avión y descenso en paracaídas.
+- Personajes con animación procedural.
+- Modo individual con bots.
+- Multijugador P2P por código de sala, hasta 12 conexiones como límite lógico.
+- Inventario, botiquines, escudo, energía, zona segura y clasificación.
+- Controles para PC y móvil.
+- Despliegue estático automatizado en GitHub Pages mediante Actions.
+
+## Publicar en GitHub Pages
+1. Abre **Settings → Pages** en el repositorio.
+2. En **Build and deployment**, selecciona **GitHub Actions** como fuente.
+3. El workflow `.github/workflows/pages.yml` publica el contenido de `public/` automáticamente al actualizar `main`.
+4. Cuando termine la acción **Deploy static game to GitHub Pages**, abre la URL mostrada en Settings → Pages.
+
+La web carga Three.js y PeerJS desde esm.sh. No necesita un servidor Node/Render para alojar el juego ni para mantener las partidas.
+
+## Cómo jugar online
+1. Un jugador abre la web, introduce un código de sala y pulsa **MULTIJUGADOR ONLINE**. Su dispositivo intentará convertirse en anfitrión.
+2. Los demás abren la misma web, escriben exactamente el mismo código y entran al modo online.
+3. El anfitrión debe mantener el juego abierto durante toda la partida.
 
 ## Ejecutar localmente
 Requiere Node.js 20 o superior:
@@ -21,28 +31,19 @@ Requiere Node.js 20 o superior:
 npm install
 npm start
 ```
-Abre http://localhost:3000. Para probar multijugador, abre la web en dos navegadores o dispositivos y utiliza el mismo código de sala.
-
-## Publicar en Render
-1. Sube el repositorio a GitHub.
-2. En Render selecciona **New → Blueprint** y conecta este repositorio.
-3. Render detectará `render.yaml`; selecciona el plan Free.
-4. Abre la URL HTTPS que Render genere.
-
-También puedes crear un Web Service manual con Build Command `npm install` y Start Command `npm start`.
+Abre http://localhost:3000. La ruta local usa el servidor Express existente; el modo online P2P utiliza PeerJS.
 
 ## Controles
 - PC: WASD o flechas para moverte; Shift para correr; botón derecho + ratón para girar; clic o espacio para lanzar un pulso; Q para usar botiquín.
 - Móvil: joystick izquierdo para moverte; arrastra la vista para girar; botones PULSO y BOTIQUÍN.
 - Al iniciar la partida hay una breve secuencia de descenso en paracaídas.
 
-## Limitaciones y siguientes pasos técnicos
-Este es un prototipo ampliado, no un juego competitivo listo para producción:
-- El servicio gratuito de Render puede suspenderse tras inactividad y tardar en reactivarse.
-- Las salas viven en la memoria del proceso; no hay cuentas, base de datos ni persistencia.
-- La sincronización es básica y todavía necesita validación autoritativa más completa, reconexión robusta y pruebas de carga.
-- La zona segura se calcula en el cliente y debe trasladarse al servidor para partidas competitivas.
-- Los bots usan navegación directa sencilla, no navegación avanzada.
-- Los modelos, animaciones, sonidos y entorno son procedurales; se pueden sustituir por recursos artísticos propios optimizados.
-
-Empieza probando con 2–4 usuarios. El límite de 12 es solo un máximo lógico; el rendimiento depende del dispositivo anfitrión y de la conexión.
+## Limitaciones importantes
+Este es un prototipo y no un juego competitivo listo para producción:
+- El primer jugador es el anfitrión. Si cierra la pestaña, pierde conexión o el móvil suspende el navegador, la partida termina. Todavía no hay migración automática del anfitrión.
+- PeerJS utiliza un servicio público de señalización y STUN para iniciar la conexión. Algunas redes, routers o políticas escolares pueden bloquear WebRTC; sin un servidor TURN propio, la conexión directa no está garantizada en todas las redes.
+- El anfitrión consume batería, datos y recursos del dispositivo. Empieza probando con 2–4 jugadores; el límite de 12 es solo lógico y no garantiza rendimiento.
+- El anfitrión controla el estado de la partida; esta arquitectura no protege contra trampas ni manipulación del cliente.
+- No hay cuentas, base de datos, persistencia ni reconexión robusta.
+- Los bots usan navegación directa sencilla. Modelos, animaciones, sonidos y entorno son procedurales.
+- GitHub Pages aloja los archivos estáticos; no ejecuta el servidor de señalización ni garantiza la disponibilidad de servicios externos como PeerJS/esm.sh.
