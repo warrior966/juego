@@ -97,6 +97,6 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  zoneRadius=Math.max(18,zoneRadius-dt*.17);zone.scale.set(zoneRadius,1,zoneRadius);if(Math.hypot(player.x,player.z)>zoneRadius){player.hp=Math.max(0,player.hp-dt*5);updateHud();if(!player.hp)endMatch("La zona segura te ha alcanzado")}
  if(mode==="solo"&&bots.every(b=>b.hp<=0))checkWinner();
  }
- camera.position.lerp(new THREE.Vector3(player.x+Math.sin(player.yaw)*8,6.1+Math.max(0,self.position.y)*.5,player.z+Math.cos(player.yaw)*8),.12);camera.lookAt(player.x,1.2+Math.max(0,self.position.y),player.z);renderer.render(scene,camera)}
+ camera.position.set(player.x+Math.sin(player.yaw)*8,6.1+Math.max(0,self.position.y)*.5,player.z+Math.cos(player.yaw)*8);camera.lookAt(player.x,1.2+Math.max(0,self.position.y),player.z);renderer.render(scene,camera)}
 animate();
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
