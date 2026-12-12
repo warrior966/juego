@@ -72,7 +72,7 @@ addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key===" ")pul
  renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 let lookPointer=null;
 renderer.domElement.addEventListener("pointerdown",e=>{
- if(e.pointerType==="mouse"&&e.button===2){drag=true;lastX=e.clientX;lastY=e.clientY}
+ if(e.pointerType==="mouse"&&e.button===2){drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}
  if(e.pointerType!=="mouse"&&e.clientX>innerWidth*.42){lookPointer=e.pointerId;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}
 });
 renderer.domElement.addEventListener("pointermove",e=>{
