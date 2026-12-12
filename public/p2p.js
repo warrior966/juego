@@ -61,7 +61,7 @@ export function createP2PSocket() {
       p.x = Math.max(-112, Math.min(112, Number(data.x) || 0));
       p.z = Math.max(-112, Math.min(112, Number(data.z) || 0));
       p.yaw = Number(data.yaw) || 0;
-    } else if (event === "collect") {
+    } else if (event === "selectWeapon") {\n      const weapon = data?.weapon;\n      if (!["pulse", "burst", "wave"].includes(weapon)) return;\n      p.weapon = weapon;\n      broadcast("state", state());\n    } else if (event === "collect") {
       const item = roomPickups.find(v => v.id === data?.id);
       if (!item || Math.hypot(item.x-p.x, item.z-p.z) > 4) return;
       if (item.type === "medkit") p.medkits = Math.min(5, p.medkits+1);
