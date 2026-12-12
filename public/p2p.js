@@ -45,7 +45,9 @@ export function createP2PSocket() {
   function addPlayer(id, data, conn) {
     if (players.size >= 12) { send(conn, "roomError", "La sala está llena."); return; }
     const name = String(data?.name || "Jugador").replace(/[<>]/g, "").slice(0, 16) || "Jugador";
-    players.set(id, { id, name, x: (Math.random()-.5)*80, z: (Math.random()-.5)*80, yaw: 0, hp: 100, shield: 0, active: true, score: 0, medkits: 1, energy: 5, weapon: "pulse" });
+    const palette = [0x547fd0, 0x9d6758, 0x637b9b, 0x9b8b4f, 0x795b9d, 0x398b78, 0xb06c91, 0x8a9b45];
+    let colorHash = 0; for (const ch of id) colorHash = (colorHash * 31 + ch.charCodeAt(0)) >>> 0;
+    players.set(id, { id, name, color: palette[colorHash % palette.length], x: (Math.random()-.5)*80, z: (Math.random()-.5)*80, yaw: 0, hp: 100, shield: 0, active: true, score: 0, medkits: 1, energy: 5, weapon: "pulse" });
     if (conn) { connections.set(id, conn); send(conn, "welcome", { id, room: roomCode }); }
     else fire("welcome", { id, room: roomCode });
     broadcast("state", state());
@@ -83,14 +85,18 @@ export function createP2PSocket() {
     }
   }
   function attachGuest(conn) {
+    if (conn.__br3dAttached) return;
+    conn.__br3dAttached = true;
     conn.on("data", packet => {
       if (!packet || typeof packet.event !== "string") return;
       handleHostEvent(conn.peer, packet.event, packet.data);
     });
-    conn.on("close", () => {
-      connections.delete(conn.peer); players.delete(conn.peer); broadcast("state", state());
-    });
-    conn.on("error", () => { connections.delete(conn.peer); players.delete(conn.peer); broadcast("state", state()); });
+    const removeGuest = () => {
+      connections.delete(conn.peer);
+      if (players.delete(conn.peer)) broadcast("state", state());
+    };
+    conn.on("close", removeGuest);
+    conn.on("error", removeGuest);
   }
   const opts = { debug: 0, config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] } };
   const beginAsGuest = () => {
@@ -98,10 +104,10 @@ export function createP2PSocket() {
     peer = new Peer(undefined, opts);
     peer.on("open", () => {
       hostConnection = peer.connect("br3d-" + roomCode, { reliable: true });
+      hostConnection.on("data", packet => { if (packet?.event) fire(packet.event, packet.data); });
       hostConnection.on("open", () => {
         socket.id = peer.id; localId = peer.id;
         hostConnection.send({ event: "joinRoom", data: { room: roomCode, name: document.querySelector("#name")?.value || "Jugador" } });
-        hostConnection.on("data", packet => { if (packet?.event) fire(packet.event, packet.data); });
       });
       hostConnection.on("error", () => fire("roomError", "No se pudo conectar con el anfitrión. Comprueba el código e inténtalo de nuevo."));
       hostConnection.on("close", () => fire("roomError", "El anfitrión se ha desconectado; la partida ha terminado."));
@@ -120,7 +126,7 @@ export function createP2PSocket() {
       roomPickups.push(...Array.from({length:22},(_,i)=>({id:"p"+i,type:i<4?"chest":i%2?"shield":"medkit",x:i<4?[-18,18,-18,18][i]:(Math.random()-.5)*150,z:i<4?[-18,-18,18,18][i]:(Math.random()-.5)*150})));
       addPlayer(id, data, null); startHostTick();
     });
-    peer.on("connection", conn => { conn.on("open", () => attachGuest(conn)); });
+    peer.on("connection", conn => { attachGuest(conn); });
     peer.on("error", err => {
       if (err?.type === "unavailable-id") beginAsGuest();
       else fire("roomError", "Error de conexión P2P: " + (err?.type || "red"));
