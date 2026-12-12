@@ -40,7 +40,7 @@ export function createP2PSocket() {
         p.hp = Math.max(0, p.hp - .75); if (!p.hp) p.active = false;
       }
       broadcast("state", state());
-    }, 150);
+    }, 100);
   };
   function addPlayer(id, data, conn) {
     if (players.size >= 12) { send(conn, "roomError", "La sala está llena."); return; }
