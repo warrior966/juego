@@ -10,7 +10,7 @@ app.use(express.static(path.join(root,"public")));
 app.get("/health",(_,res)=>res.json({ok:true}));
 const rooms=new Map(),WORLD=112,MAX_PLAYERS=12,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const makeRoom=code=>({code,players:new Map(),pickups:Array.from({length:16},(_,i)=>({id:"p"+i,type:i%2?"shield":"medkit",x:(Math.random()-.5)*150,z:(Math.random()-.5)*150}))});
-function roomState(r){return {code:r.code,players:[...r.players.values()],pickups:r.pickups};}
+function roomState(r){return {code:r.code,zoneRadius:r.zoneRadius,players:[...r.players.values()],pickups:r.pickups};}
 io.on("connection",socket=>{
  let current=null,lastPulse=0;
  socket.on("joinRoom",data=>{
@@ -29,5 +29,5 @@ io.on("connection",socket=>{
  socket.on("pulse",d=>{const p=current?.players.get(socket.id),t=current?.players.get(String(d?.target));if(!p?.active||!t?.active||p.id===t.id||p.energy<1||Date.now()-lastPulse<650)return;lastPulse=Date.now();const dx=t.x-p.x,dz=t.z-p.z,dist=Math.hypot(dx,dz),dot=(dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw))/(dist||1);if(dist>10||dot<.55)return;p.energy--;let damage=25;if(t.shield>0){const used=Math.min(t.shield,damage);t.shield-=used;damage-=used}t.hp=Math.max(0,t.hp-damage);if(t.hp===0){t.active=false;p.score++}io.to(current.code).emit("tagged",{id:t.id,hp:t.hp,shield:t.shield,active:t.active,by:p.id});io.to(current.code).emit("state",roomState(current));});
  socket.on("disconnect",()=>{if(current){current.players.delete(socket.id);io.to(current.code).emit("state",roomState(current));if(current.players.size===0)rooms.delete(current.code)}});
 });
-setInterval(()=>{for(const r of rooms.values())io.to(r.code).emit("state",roomState(r))},150);
+setInterval(()=>{for(const r of rooms.values()){r.zoneRadius=Math.max(18,r.zoneRadius-.025);for(const p of r.players.values()){if(p.active&&Math.hypot(p.x,p.z)>r.zoneRadius){p.hp=Math.max(0,p.hp-.75);if(p.hp===0)p.active=false;}}io.to(r.code).emit("state",roomState(r));}},150);
 server.listen(process.env.PORT||3000,"0.0.0.0",()=>console.log("Battle Royale 3D listo"));
