@@ -82,7 +82,7 @@ renderer.domElement.addEventListener("pointermove",e=>{
 renderer.domElement.addEventListener("pointerup",e=>{if(e.pointerId===lookPointer)lookPointer=null;if(e.pointerType==="mouse")drag=false});
 renderer.domElement.addEventListener("pointercancel",()=>{lookPointer=null;drag=false});
 
-const stickEl=$("#stick"),knob=$("#knob");stickEl.addEventListener("pointerdown",e=>{stickEl.setPointerCapture(e.pointerId);moveStick(e)});stickEl.addEventListener("pointermove",e=>{if(e.buttons)moveStick(e)});stickEl.addEventListener("pointerup",()=>{stick={x:0,y:0};knob.style.transform="translate(0,0)"});
+const stickEl=$("#stick"),knob=$("#knob");let stickPointer=null;stickEl.addEventListener("pointerdown",e=>{e.preventDefault();stickPointer=e.pointerId;stickEl.setPointerCapture(e.pointerId);moveStick(e)});stickEl.addEventListener("pointermove",e=>{if(e.pointerId===stickPointer){e.preventDefault();moveStick(e)}});function resetStick(e){if(!e||e.pointerId===stickPointer){stickPointer=null;stick={x:0,y:0};knob.style.transform="translate(0,0)"}}stickEl.addEventListener("pointerup",resetStick);stickEl.addEventListener("pointercancel",resetStick);stickEl.addEventListener("lostpointercapture",resetStick);
 function moveStick(e){const r=stickEl.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=Math.min(1,48/(len||1));stick={x:dx*k/48,y:dy*k/48};knob.style.transform=`translate(${dx*k}px,${dy*k}px)`}
 $("#back").onclick=()=>{if(socket){socket.disconnect();socket=null}gameStarted=false;menu.style.display="grid";hint.textContent="Elige un modo para comenzar."};
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05),now=clock.elapsedTime;
