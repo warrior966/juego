@@ -1,19 +1,19 @@
-# Battle Royale 3D — Proyecto para Render Free
+# Battle Royale 3D — GitHub Pages + WebRTC
 
-Juego 3D de navegador para PC y móvil, construido con Three.js, Node.js, Express y Socket.IO. Incluye modos individual y multijugador, con combate arcade ficticio mediante pulsos de energía.
+Juego 3D de navegador para PC y móvil, construido con Three.js y WebRTC (PeerJS) para el modo multijugador P2P. Incluye modos individual y multijugador, con combate arcade ficticio mediante pulsos de energía.
 
 ## Características implementadas
 - **Mapa ampliado:** isla procedural con terreno, vegetación, rocas y edificios.
 - **Salto inicial:** secuencia de entrada desde un avión y descenso con paracaídas.
 - **Personajes animados:** movimiento y animaciones sencillas generadas por código.
 - **Modo individual:** bots con seguimiento básico, puntos y condición de victoria.
-- **Modo online:** salas identificadas por código, hasta 12 conexiones por sala y sincronización de jugadores.
+- **Modo online P2P:** el primer dispositivo que abre un código de sala actúa como anfitrión; los demás se conectan directamente mediante WebRTC. Hasta 12 jugadores por sala en el prototipo.
 - **Inventario:** botiquines, escudo y energía para pulsos.
 - **Suministros:** objetos coleccionables en el mapa.
 - **Zona segura:** área que se reduce durante la partida.
 - **Clasificación:** tabla de puntuación y detección básica del último jugador activo.
 - **Controles PC/móvil:** WASD, Shift, ratón, teclado y joystick táctil.
-- **Render Blueprint:** archivo `render.yaml` para despliegue en el plan gratuito.
+- **Alojamiento estático:** preparado para publicarse en GitHub Pages; Three.js y PeerJS se cargan desde esm.sh.
 
 ## Ejecutar localmente
 Requiere Node.js 20 o superior:
@@ -45,4 +45,4 @@ Este es un prototipo ampliado, no un juego competitivo listo para producción:
 - Los bots usan navegación directa sencilla, no navegación avanzada.
 - Los modelos, animaciones, sonidos y entorno son procedurales; se pueden sustituir por recursos artísticos propios optimizados.
 
-Empieza probando con 2–4 usuarios simultáneos. Aunque el código limita cada sala a 12 conexiones, el plan gratuito no garantiza capacidad real para 12 jugadores simultáneos.
+Empieza probando con 2–4 usuarios. El límite de 12 es solo un máximo lógico; el rendimiento depende del dispositivo anfitrión y de la conexión.
