@@ -54,7 +54,7 @@ function modeText(){$("#mode").textContent=mode==="solo"?"Modo: Solo":"Modo: Onl
 $("#solo").onclick=()=>start("solo");$("#online").onclick=()=>start("online");
 function endMatch(text){if(matchEnded)return;matchEnded=true;player.active=false;hint.textContent=text+" · Pulsa VOLVER AL MENÚ para otra partida."}
 function useMedkit(){if(!player.active||player.medkits<1||player.hp>=100)return;if(mode==="online"&&socket)socket.emit("useMedkit");else{player.medkits--;player.hp=Math.min(100,player.hp+40);updateHud()}}
-$("#medkit").onclick=useMedkit;
+$("#medkit").onclick=useMedkit;$("#medkitMobile").onclick=useMedkit;
 function pulse(){
  const weapon=weapons.find(w=>w.id===player.weapon)||weapons[0];
  if(!player.active||dropTime>0||performance.now()-lastPulse<weapon.cooldown||player.energy<weapon.cost)return;
@@ -67,9 +67,9 @@ function pulse(){
 function checkWinner(){if(mode==="solo"&&bots.every(b=>b.hp<=0))endMatch("¡VICTORIA! Has superado a todos los bots")}
 renderer.domElement.addEventListener("click",()=>{if(gameStarted)pulse()});$("#pulse").onclick=pulse;
 function cycleWeapon(){const i=weapons.findIndex(w=>w.id===player.weapon);player.weapon=weapons[(i+1)%weapons.length].id;updateHud();hint.textContent="Equipo seleccionado: "+weapons.find(w=>w.id===player.weapon).name}
-$("#weapon").onclick=cycleWeapon;
+$("#weapon").onclick=cycleWeapon;$("#weaponMobile").onclick=cycleWeapon;
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key===" ")pulse();if(e.key.toLowerCase()==="q")useMedkit();if(e.key.toLowerCase()==="e")cycleWeapon();if(["1","2","3"].includes(e.key)){player.weapon=weapons[Number(e.key)-1].id;updateHud()}});addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
-renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());renderer.domElement.addEventListener("mousedown",e=>{if(e.button===2){drag=true;lastX=e.clientX;lastY=e.clientY}});addEventListener("mouseup",()=>drag=false);addEventListener("mousemove",e=>{if(drag){player.yaw-=(e.clientX-lastX)*.004}lastX=e.clientX;lastY=e.clientY});
+ renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 let lookPointer=null;
 renderer.domElement.addEventListener("pointerdown",e=>{
  if(e.pointerType==="mouse"&&e.button===2){drag=true;lastX=e.clientX;lastY=e.clientY}
