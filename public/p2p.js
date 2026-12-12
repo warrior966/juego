@@ -45,7 +45,7 @@ export function createP2PSocket() {
   function addPlayer(id, data, conn) {
     if (players.size >= 12) { send(conn, "roomError", "La sala está llena."); return; }
     const name = String(data?.name || "Jugador").replace(/[<>]/g, "").slice(0, 16) || "Jugador";
-    players.set(id, { id, name, x: (Math.random()-.5)*80, z: (Math.random()-.5)*80, yaw: 0, hp: 100, shield: 0, active: true, score: 0, medkits: 1, energy: 5 });
+    players.set(id, { id, name, x: (Math.random()-.5)*80, z: (Math.random()-.5)*80, yaw: 0, hp: 100, shield: 0, active: true, score: 0, medkits: 1, energy: 5, weapon: "pulse" });
     if (conn) { connections.set(id, conn); send(conn, "welcome", { id, room: roomCode }); }
     else fire("welcome", { id, room: roomCode });
     broadcast("state", state());
@@ -62,6 +62,7 @@ export function createP2PSocket() {
       const item = roomPickups.find(v => v.id === data?.id);
       if (!item || Math.hypot(item.x-p.x, item.z-p.z) > 4) return;
       if (item.type === "medkit") p.medkits = Math.min(5, p.medkits+1);
+      else if(item.type === "chest"){p.weapon=["pulse","burst","wave"][Math.floor(Math.random()*3)];p.energy=Math.min(5,p.energy+2)}
       else p.shield = Math.min(100, p.shield+35);
       roomPickups.splice(roomPickups.indexOf(item), 1);
       broadcast("pickupRemoved", item.id); broadcast("state", state());
@@ -70,11 +71,13 @@ export function createP2PSocket() {
       p.medkits--; p.hp = Math.min(100, p.hp+40); broadcast("state", state());
     } else if (event === "pulse") {
       const t = players.get(String(data?.target)), now = Date.now(), prev = lastPulse.get(id) || 0;
-      if (!t?.active || t.id === id || p.energy < 1 || now-prev < 650) return;
+      const stats={pulse:{damage:34,range:10,cooldown:650,cost:1},burst:{damage:16,range:14,cooldown:950,cost:2},wave:{damage:48,range:7,cooldown:1250,cost:2}};
+      const weapon=stats[data?.weapon] ? data.weapon : "pulse", w=stats[weapon];
+      if (!t?.active || t.id === id || p.energy < w.cost || now-prev < w.cooldown) return;
       const dx=t.x-p.x, dz=t.z-p.z, dist=Math.hypot(dx,dz), dot=(dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw))/(dist||1);
-      if (dist > 10 || dot < .55) return;
-      lastPulse.set(id, now); p.energy--;
-      let damage=25; if(t.shield>0){const used=Math.min(t.shield,damage);t.shield-=used;damage-=used}
+      if (dist > w.range || dot < .55) return;
+      lastPulse.set(id, now); p.energy-=w.cost;p.weapon=weapon;
+      let damage=w.damage; if(t.shield>0){const used=Math.min(t.shield,damage);t.shield-=used;damage-=used}
       t.hp=Math.max(0,t.hp-damage); if(t.hp===0){t.active=false;p.score++}
       broadcast("tagged",{id:t.id,hp:t.hp,shield:t.shield,active:t.active,by:id}); broadcast("state",state());
     }
@@ -114,7 +117,7 @@ export function createP2PSocket() {
     peer = new Peer("br3d-" + roomCode, opts);
     peer.on("open", id => {
       host = true; localId = id; socket.id = id;
-      roomPickups.push(...Array.from({length:16},(_,i)=>({id:"p"+i,type:i%2?"shield":"medkit",x:(Math.random()-.5)*150,z:(Math.random()-.5)*150})));
+      roomPickups.push(...Array.from({length:22},(_,i)=>({id:"p"+i,type:i%8===0?"chest":i%2?"shield":"medkit",x:(Math.random()-.5)*150,z:(Math.random()-.5)*150})));
       addPlayer(id, data, null); startHostTick();
     });
     peer.on("connection", conn => { conn.on("open", () => attachGuest(conn)); });
