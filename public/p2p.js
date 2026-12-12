@@ -54,7 +54,7 @@ export function createP2PSocket() {
   }
   function handleHostEvent(id, event, data) {
     const p = players.get(id);
-    if (event === "joinRoom") { addPlayer(id, data, null); return; }
+    if (event === "joinRoom") { addPlayer(id, data, connections.get(id) || null); return; }
     if (event === "requestState") { const conn = connections.get(id); if (conn) send(conn, "state", state()); return; }
     if (!p?.active) return;
     if (event === "move" && data) {
