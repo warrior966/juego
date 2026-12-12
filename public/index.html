@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Battle Royale 3D</title><link rel="stylesheet" href="/style.css"><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><div id="game"></div><header><b>BR 3D</b><span id="mode">Modo: Solo</span><span id="count">Jugadores: 1</span><span id="hp">Vida: 100</span></header><div id="hint">WASD: mover · botón derecho + ratón: mirar · clic/espacio: pulso</div>
+<div id="menu"><section><h1>BATTLE ROYALE <i>3D</i></h1><p>Prototipo 3D para PC y móvil. Juega contra bots o con otros jugadores online.</p><input id="name" maxlength="16" placeholder="Tu nombre"><button id="solo">Jugar en solitario</button><button id="online">Multijugador online</button><small>Acción arcade ficticia con pulsos de energía.</small></section></div>
+<div id="mobile"><div id="stick"><div id="knob"></div></div><button id="pulse">PULSO</button></div><script src="/socket.io/socket.io.js"></script><script type="module" src="/game.js"></script></body></html>
