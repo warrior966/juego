@@ -80,6 +80,7 @@ export function createP2PSocket() {
       const dx=t.x-p.x, dz=t.z-p.z, dist=Math.hypot(dx,dz), dot=(dx*Math.sin(p.yaw)-dz*Math.cos(p.yaw))/(dist||1);
       if (dist > w.range || dot < .55) return;
       lastPulse.set(id, now); p.energy-=w.cost;p.weapon=weapon;
+      broadcast("pulseVisual", { id, x: p.x, z: p.z, yaw: p.yaw, weapon });
       let damage=w.damage; if(t.shield>0){const used=Math.min(t.shield,damage);t.shield-=used;damage-=used}
       t.hp=Math.max(0,t.hp-damage); if(t.hp===0){t.active=false;p.score++}
       broadcast("tagged",{id:t.id,hp:t.hp,shield:t.shield,active:t.active,by:id}); broadcast("state",state());
