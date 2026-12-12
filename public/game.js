@@ -26,7 +26,7 @@ function makePickup(id,type,x,z){
  else{const base=new THREE.Mesh(new THREE.OctahedronGeometry(.8),mat(c,.35)),ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.08,8,24),new THREE.MeshBasicMaterial({color:c}));base.position.y=1.1;ring.rotation.x=Math.PI/2;ring.position.y=1.1;g.add(base,ring)}
  g.position.set(x,0,z);scene.add(g);pickups.set(id,{group:g,type,x,z});
 }
-const localPickups=Array.from({length:28},(_,i)=>({id:"local"+i,type:i%7===0?"chest":i%2?"shield":"medkit",x:(Math.random()-.5)*190,z:(Math.random()-.5)*190}));
+const localPickups=[...Array.from({length:4},(_,i)=>({id:"localChest"+i,type:"chest",x:[-18,18,-18,18][i],z:[-18,-18,18,18][i]})),...Array.from({length:24},(_,i)=>({id:"local"+i,type:i%2?"shield":"medkit",x:(Math.random()-.5)*170,z:(Math.random()-.5)*170}))];
 const weapons=[
  {id:"pulse",name:"Rayo",damage:34,range:10,cooldown:650,color:0x8effdf,cost:1},
  {id:"burst",name:"Ráfaga",damage:16,range:14,cooldown:950,color:0x72a7ff,cost:2},
@@ -66,9 +66,9 @@ function pulse(){
  else if(socket){for(const [id,o] of others){if(!o.active)continue;const dx=o.mesh.position.x-player.x,dz=o.mesh.position.z-player.z,d=Math.hypot(dx,dz),dot=(dx*dir.x+dz*dir.z)/(d||1);if(d<best&&dot>.55){best=d;target=id}}if(target)socket.emit("pulse",{target,weapon:weapon.id});else player.energy=Math.min(5,player.energy+weapon.cost)}}
 function checkWinner(){if(mode==="solo"&&bots.every(b=>b.hp<=0))endMatch("¡VICTORIA! Has superado a todos los bots")}
 renderer.domElement.addEventListener("click",()=>{if(gameStarted)pulse()});$("#pulse").onclick=pulse;
-function cycleWeapon(){const i=weapons.findIndex(w=>w.id===player.weapon);player.weapon=weapons[(i+1)%weapons.length].id;updateHud();hint.textContent="Equipo seleccionado: "+weapons.find(w=>w.id===player.weapon).name}
-$("#weapon").onclick=cycleWeapon;$("#weaponMobile").onclick=cycleWeapon;
-addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key===" ")pulse();if(e.key.toLowerCase()==="q")useMedkit();if(e.key.toLowerCase()==="e")cycleWeapon();if(["1","2","3"].includes(e.key)){player.weapon=weapons[Number(e.key)-1].id;updateHud()}});addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+function selectWeapon(id){if(!weapons.some(w=>w.id===id))return;player.weapon=id;updateHud();hint.textContent="Equipo seleccionado: "+weapons.find(w=>w.id===id).name}function cycleWeapon(){const i=weapons.findIndex(w=>w.id===player.weapon);selectWeapon(weapons[(i+1)%weapons.length].id)}
+$("#weapon").onclick=cycleWeapon;$("#weaponMobile").onclick=cycleWeapon;for(const id of ["pulse","burst","wave"]){const b=$("#select-"+id);if(b)b.onclick=()=>selectWeapon(id)}
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key===" ")pulse();if(e.key.toLowerCase()==="q")useMedkit();if(e.key.toLowerCase()==="e")cycleWeapon();if(["1","2","3"].includes(e.key))selectWeapon(weapons[Number(e.key)-1].id)});addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
  renderer.domElement.addEventListener("contextmenu",e=>e.preventDefault());
 let lookPointer=null;
 renderer.domElement.addEventListener("pointerdown",e=>{
