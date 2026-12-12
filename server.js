@@ -7,6 +7,7 @@ import { Server } from "socket.io";
 const root=path.dirname(fileURLToPath(import.meta.url));
 const app=express(),server=http.createServer(app),io=new Server(server,{cors:{origin:true}});
 app.use(express.static(path.join(root,"public")));
+app.use("/node_modules",express.static(path.join(root,"node_modules")));
 app.get("/health",(_,res)=>res.json({ok:true}));
 const rooms=new Map(),WORLD=112,MAX_PLAYERS=12,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const makeRoom=code=>({code,players:new Map(),zoneRadius:116,pickups:Array.from({length:16},(_,i)=>({id:"p"+i,type:i%2?"shield":"medkit",x:(Math.random()-.5)*150,z:(Math.random()-.5)*150}))});
