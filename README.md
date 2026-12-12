@@ -8,7 +8,7 @@ Juego 3D de navegador para PC y móvil, construido con Three.js y PeerJS/WebRTC.
 - Personajes con animación procedural.
 - Modo individual con bots.
 - Multijugador P2P por código de sala, hasta 12 conexiones como límite lógico.
-- Inventario, botiquines, escudo, energía, zona segura y clasificación.
+- Inventario, botiquines, escudo, energía, zona segura y clasificación.\n- Tres equipos de energía ficticios: Rayo, Ráfaga y Onda, seleccionables con 1/2/3 o E.\n- Cofres repartidos por el mapa que otorgan un equipo aleatorio y energía.
 - Controles para PC y móvil.
 - Despliegue estático automatizado en GitHub Pages mediante Actions.
 
@@ -34,8 +34,8 @@ npm start
 Abre http://localhost:3000. La ruta local usa el servidor Express existente; el modo online P2P utiliza PeerJS.
 
 ## Controles
-- PC: WASD o flechas para moverte; Shift para correr; botón derecho + ratón para girar; clic o espacio para lanzar un pulso; Q para usar botiquín.
-- Móvil: joystick izquierdo para moverte; arrastra la vista para girar; botones PULSO y BOTIQUÍN.
+- PC: WASD o flechas para moverte; Shift para correr; mantén botón derecho y mueve el ratón para mirar; clic o espacio para disparar; 1/2/3 o E para cambiar de equipo; Q para usar botiquín.
+- Móvil: joystick izquierdo para moverte; arrastra la zona derecha de la pantalla para girar; botones PULSO, EQUIPO y BOTIQUÍN.
 - Al iniciar la partida hay una breve secuencia de descenso en paracaídas.
 
 ## Limitaciones importantes
