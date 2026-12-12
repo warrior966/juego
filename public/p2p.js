@@ -117,7 +117,7 @@ export function createP2PSocket() {
     peer = new Peer("br3d-" + roomCode, opts);
     peer.on("open", id => {
       host = true; localId = id; socket.id = id;
-      roomPickups.push(...Array.from({length:22},(_,i)=>({id:"p"+i,type:i%8===0?"chest":i%2?"shield":"medkit",x:(Math.random()-.5)*150,z:(Math.random()-.5)*150})));
+      roomPickups.push(...Array.from({length:22},(_,i)=>({id:"p"+i,type:i<4?"chest":i%2?"shield":"medkit",x:i<4?[-18,18,-18,18][i]:(Math.random()-.5)*150,z:i<4?[-18,-18,18,18][i]:(Math.random()-.5)*150})));
       addPlayer(id, data, null); startHostTick();
     });
     peer.on("connection", conn => { conn.on("open", () => attachGuest(conn)); });
